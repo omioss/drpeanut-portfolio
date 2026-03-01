@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr_Peanut | Video Editor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red: #E31E24;
+            --red-dark: #B3141A;
+            --black: #0A0A0A;
+            --black-soft: #141414;
+            --black-light: #1A1A1A;
+            --white: #FFFFFF;
+            --gray: #666666;
+            --gray-light: #888888;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--red);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+            mix-blend-mode: difference;
+        }
+
+        .cursor-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--red);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.03;
+            background: url('data:image/svg+xml,<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noise)"/></svg>');
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--black);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--red);
+            border-radius: 3px;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            mix-blend-mode: difference;
+        }
+
+        .logo {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--white);
+            text-decoration: none;
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            color: var(--red);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--red);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .menu-btn {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            cursor: none;
+            padding: 10px;
+        }
+
+        .menu-btn span {
+            width: 30px;
+            height: 2px;
+            background: var(--white);
+            transition: all 0.3s ease;
+        }
+
+        section {
+            min-height: 100vh;
+            padding: 120px 60px;
+            position: relative;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, var(--black-soft) 0%, var(--black) 70%);
+        }
+
+        .hero-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(227, 30, 36, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(227, 30, 36, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        .hero-subtitle {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--red);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .hero-title {
+            font-family: 'Unbounded', sans-serif;
+            font-size: clamp(60px, 12vw, 180px);
+            font-weight: 900;
+            line-height: 0.9;
+            text-transform: uppercase;
+            letter-spacing: -4px;
+            margin-bottom: 30px;
+        }
+
+        .hero-title .line {
+            display: block;
+            overflow: hidden;
+        }
+
+        .hero-title .word {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(100%);
+        }
+
+        .hero-title .highlight {
+            color: var(--red);
+            position: relative;
+        }
+
+        .hero-desc {
+            font-size: 18px;
+            color: var(--gray-light);
+            max-width: 500px;
+            margin: 0 auto 40px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 40px;
+            background: var(--red);
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+
+        .hero-cta:hover {
+            background: var(--red-dark);
+            transform: translateY(-3px);
+        }
+
+        .hero-cta::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .hero-cta:hover::before {
+            left: 100%;
+        }
+
+        .hero-arrow {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+        }
+
+        .scroll-indicator span {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gray);
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 60px;
+            background: linear-gradient(to bottom, var(--red), transparent);
+            animation: scrollDown 2s infinite;
+        }
+
+        @keyframes scrollDown {
+            0% { transform: scaleY(0); transform-origin: top; }
+            50% { transform: scaleY(1); transform-origin: top; }
+            50.1% { transform: scaleY(1); transform-origin: bottom; }
+            100% { transform: scaleY(0); transform-origin: bottom; }
+        }
+
+        .stats-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            border-top: 1px solid rgba(227, 30, 36, 0.2);
+        }
+
+        .stat-item {
+            flex: 1;
+            padding: 30px 40px;
+            border-right: 1px solid rgba(227, 30, 36, 0.2);
+            text-align: center;
+        }
+
+        .stat-item:last-child {
+            border-right: none;
+        }
+
+        .stat-number {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--red);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gray);
+            margin-top: 10px;
+        }
+
+        .about {
+            background: var(--black-soft);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 80px;
+        }
+
+        .section-number {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 120px;
+            font-weight: 900;
+            color: var(--red);
+            opacity: 0.1;
+            line-height: 1;
+        }
+
+        .section-title {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 60px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .about-text p {
+            font-size: 20px;
+            line-height: 1.8;
+            color: var(--gray-light);
+            margin-bottom: 30px;
+        }
+
+        .about-text p strong {
+            color: var(--white);
+        }
+
+        .about-text .highlight-text {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 32px;
+            color: var(--red);
+            line-height: 1.4;
+            margin: 40px 0;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .skill-card {
+            background: var(--black);
+            padding: 30px;
+            border: 1px solid rgba(227, 30, 36, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .skill-card:hover {
+            border-color: var(--red);
+            transform: translateY(-5px);
+        }
+
+        .skill-icon {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--red);
+            font-family: 'Unbounded', sans-serif;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .skill-name {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .skill-desc {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .services {
+            background: var(--black);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .service-card {
+            background: var(--black-soft);
+            padding: 50px 40px;
+            border: 1px solid rgba(227, 30, 36, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--red);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .service-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--red);
+        }
+
+        .service-number {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 60px;
+            font-weight: 900;
+            color: var(--red);
+            opacity: 0.3;
+            position: absolute;
+            top: 20px;
+            right: 30px;
+        }
+
+        .service-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            font-size: 30px;
+        }
+
+        .service-title {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .service-desc {
+            font-size: 15px;
+            color: var(--gray);
+            line-height: 1.7;
+        }
+
+        .projects {
+            background: var(--black-soft);
+        }
+
+        .projects-filter {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .filter-btn {
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: none;
+            position: relative;
+            padding: 10px 0;
+            transition: color 0.3s ease;
+        }
+
+        .filter-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--red);
+            transition: width 0.3s ease;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            color: var(--white);
+        }
+
+        .filter-btn.active::after {
+            width: 100%;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+        }
+
+        .project-card {
+            position: relative;
+            overflow: hidden;
+            cursor: none;
+        }
+
+        .project-card:nth-child(odd) {
+            transform: translateY(60px);
+        }
+
+        .project-image {
+            width: 100%;
+            aspect-ratio: 16/10;
+            background: var(--black);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .project-card:hover .project-image img {
+            transform: scale(1.1);
+        }
+
+        .project-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(10, 10, 10, 0.9) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 30px;
+        }
+
+        .project-card:hover .project-overlay {
+            opacity: 1;
+        }
+
+        .project-category {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--red);
+            margin-bottom: 10px;
+        }
+
+        .project-title {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .project-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--white);
+            text-decoration: none;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .project-link svg {
+            width: 20px;
+            height: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .project-link:hover svg {
+            transform: translateX(5px);
+        }
+
+        .clients {
+            background: var(--black);
+        }
+
+        .clients-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1px;
+            background: rgba(227, 30, 36, 0.1);
+        }
+
+        .client-logo {
+            background: var(--black);
+            aspect-ratio: 16/10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Unbounded', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray);
+            transition: all 0.3s ease;
+        }
+
+        .client-logo:hover {
+            background: var(--red);
+            color: var(--white);
+        }
+
+        .testimonials {
+            background: var(--black-soft);
+        }
+
+        .testimonials-slider {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .testimonial-track {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+
+        .testimonial-card {
+            min-width: 100%;
+            padding: 60px;
+            background: var(--black);
+            border: 1px solid rgba(227, 30, 36, 0.1);
+        }
+
+        .testimonial-text {
+            font-size: 28px;
+            line-height: 1.6;
+            margin-bottom: 40px;
+            max-width: 800px;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .author-avatar {
+            width: 60px;
+            height: 60px;
+            background: var(--red);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Unbounded', sans-serif;
+            font-weight: 700;
+        }
+
+        .author-info h4 {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .author-info p {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .slider-nav {
+            display: flex;
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .slider-btn {
+            width: 60px;
+            height: 60px;
+            background: var(--black);
+            border: 1px solid var(--red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: none;
+            transition: all 0.3s ease;
+        }
+
+        .slider-btn:hover {
+            background: var(--red);
+        }
+
+        .slider-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--white);
+        }
+
+        .contact {
+            background: var(--black);
+            min-height: auto;
+            padding-bottom: 60px;
+        }
+
+        .contact-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+        }
+
+        .contact-info h3 {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        .contact-info p {
+            font-size: 18px;
+            color: var(--gray-light);
+            margin-bottom: 40px;
+        }
+
+        .contact-details {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--gray-light);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .contact-item:hover {
+            color: var(--red);
+        }
+
+        .contact-item-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--black-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 20px;
+            background: var(--black-soft);
+            border: 1px solid rgba(227, 30, 36, 0.2);
+            color: var(--white);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--red);
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .form-group label {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: var(--gray);
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus + label,
+        .form-group input:not(:placeholder-shown) + label,
+        .form-group textarea:focus + label,
+        .form-group textarea:not(:placeholder-shown) + label {
+            top: -10px;
+            left: 10px;
+            font-size: 12px;
+            background: var(--black-soft);
+            padding: 0 10px;
+            color: var(--red);
+        }
+
+        .submit-btn {
+            padding: 20px 40px;
+            background: var(--red);
+            border: none;
+            color: var(--white);
+            font-family: 'Unbounded', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: none;
+            transition: all 0.3s ease;
+            align-self: flex-start;
+        }
+
+        .submit-btn:hover {
+            background: var(--red-dark);
+            transform: translateY(-3px);
+        }
+
+        footer {
+            padding: 40px 60px;
+            border-top: 1px solid rgba(227, 30, 36, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-logo {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .footer-logo span {
+            color: var(--red);
+        }
+
+        .footer-text {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .footer-socials {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-social {
+            width: 40px;
+            height: 40px;
+            background: var(--black-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-social:hover {
+            background: var(--red);
+            color: var(--white);
+        }
+
+        .marquee {
+            position: fixed;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%) rotate(-90deg);
+            transform-origin: left center;
+            white-space: nowrap;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .marquee-content {
+            display: flex;
+            animation: marquee 20s linear infinite;
+        }
+
+        .marquee-text {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--red);
+            opacity: 0.5;
+            padding: 0 40px;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        @media (max-width: 1200px) {
+            .services-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .clients-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            nav {
+                padding: 20px 30px;
+            }
+            .nav-links {
+                display: none;
+            }
+            .menu-btn {
+                display: flex;
+            }
+            section {
+                padding: 80px 30px;
+            }
+            .hero-title {
+                font-size: 60px;
+            }
+            .about-content {
+                grid-template-columns: 1fr;
+            }
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+            .project-card:nth-child(odd) {
+                transform: none;
+            }
+            .contact-content {
+                grid-template-columns: 1fr;
+            }
+            .stats-bar {
+                flex-wrap: wrap;
+            }
+            .stat-item {
+                flex: none;
+                width: 50%;
+            }
+            .section-title {
+                font-size: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cursor"></div>
+    <div class="cursor-dot"></div>
+    <div class="noise"></div>
+
+    <div class="marquee">
+        <div class="marquee-content">
+            <span class="marquee-text">DAVINCI RESOLVE — CAPCUT PRO — VIDEO EDITING — 50+ CLIENTS — </span>
+            <span class="marquee-text">DAVINCI RESOLVE — CAPCUT PRO — VIDEO EDITING — 50+ CLIENTS — </span>
+        </div>
+    </div>
+
+    <nav>
+        <a href="#" class="logo">Dr_<span>Peanut</span></a>
+        <ul class="nav-links">
+            <li><a href="#about">About</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#clients">Clients</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <div class="menu-btn">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-grid"></div>
+        <div class="hero-content">
+            <p class="hero-subtitle">Video Editor</p>
+            <h1 class="hero-title">
+                <span class="line">
+                    <span class="word">Dr</span><span class="word">_</span><span class="word">Peanut</span>
+                </span>
+                <span class="line">
+                    <span class="word highlight">Editing</span>
+                </span>
+                <span class="line">
+                    <span class="word">Magic</span>
+                </span>
+            </h1>
+            <p class="hero-desc">Professional video editor specializing in DaVinci Resolve & CapCut Pro. Transforming your footage into cinematic masterpieces.</p>
+            <a href="#projects" class="hero-cta">
+                View My Work
+                <span class="hero-arrow">→</span>
+            </a>
+        </div>
+        <div class="scroll-indicator">
+            <span>Scroll</span>
+            <div class="scroll-line"></div>
+        </div>
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number">50+</div>
+                <div class="stat-label">Clients</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">500+</div>
+                <div class="stat-label">Projects</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">8+</div>
+                <div class="stat-label">Years</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Satisfaction</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="about" id="about">
+        <div class="section-header">
+            <div class="section-number">01</div>
+            <h2 class="section-title">About Me</h2>
+        </div>
+        <div class="about-content">
+            <div class="about-text">
+                <p>I'm <strong>Dr_Peanut</strong>, a professional video editor with over 8 years of experience in the industry. I specialize in creating captivating visual stories using <strong>DaVinci Resolve</strong> and <strong>CapCut Pro</strong>.</p>
+                <p class="highlight-text">"Every frame is a opportunity to tell a story."</p>
+                <p>With more than <strong>50 satisfied clients</strong> and over <strong>500 projects</strong> completed, I bring creativity, precision, and passion to every video I edit. From music videos to commercials, social media content to feature films, I deliver results that exceed expectations.</p>
+            </div>
+            <div class="skills-grid">
+                <div class="skill-card">
+                    <div class="skill-icon">DR</div>
+                    <h3 class="skill-name">DaVinci Resolve</h3>
+                    <p class="skill-desc">Advanced color grading, visual effects, and professional editing</p>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-icon">CC</div>
+                    <h3 class="skill-name">CapCut Pro</h3>
+                    <p class="skill-desc">Fast, intuitive editing for social media and quick turnarounds</p>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-icon">AE</div>
+                    <h3 class="skill-name">After Effects</h3>
+                    <p class="skill-desc">Motion graphics and visual effects integration</p>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-icon">PM</div>
+                    <h3 class="skill-name">Premiere Pro</h3>
+                    <p class="skill-desc">Professional editing for broadcast and film</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="services" id="services">
+        <div class="section-header">
+            <div class="section-number">02</div>
+            <h2 class="section-title">Services</h2>
+        </div>
+        <div class="services-grid">
+            <div class="service-card">
+                <span class="service-number">01</span>
+                <div class="service-icon">🎬</div>
+                <h3 class="service-title">Music Videos</h3>
+                <p class="service-desc">Create visually stunning music videos that match the rhythm and emotion of your music. From color grading to visual effects.</p>
+            </div>
+            <div class="service-card">
+                <span class="service-number">02</span>
+                <div class="service-icon">📺</div>
+                <h3 class="service-title">Commercials & Ads</h3>
+                <p class="service-desc">High-impact promotional videos that capture attention and drive results. Perfect for TV, social media, and digital platforms.</p>
+            </div>
+            <div class="service-card">
+                <span class="service-number">03</span>
+                <div class="service-icon">📱</div>
+                <h3 class="service-title">Social Media Content</h3>
+                <p class="service-desc">Engaging short-form content for Instagram, TikTok, YouTube Shorts, and more. Optimized for maximum engagement.</p>
+            </div>
+            <div class="service-card">
+                <span class="service-number">04</span>
+                <div class="service-icon">🎥</div>
+                <h3 class="service-title">Documentaries</h3>
+                <p class="service-desc">Long-form storytelling with seamless pacing, interviews, and b-roll integration for compelling narratives.</p>
+            </div>
+            <div class="service-card">
+                <span class="service-number">05</span>
+                <div class="service-icon">🎮</div>
+                <h3 class="service-title">Gaming Videos</h3>
+                <p class="service-desc">Montages, highlights, trailers, and gaming content with dynamic editing and effects.</p>
+            </div>
+            <div class="service-card">
+                <span class="service-number">06</span>
+                <div class="service-icon">✨</div>
+                <h3 class="service-title">Color Grading</h3>
+                <p class="service-desc">Professional color correction and grading to give your footage a cinematic, polished look.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="projects" id="projects">
+        <div class="section-header">
+            <div class="section-number">03</div>
+            <h2 class="section-title">Projects</h2>
+        </div>
+        <div class="projects-filter">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="music-video">Music Videos</button>
+            <button class="filter-btn" data-filter="commercial">Commercials</button>
+            <button class="filter-btn" data-filter="social">Social Media</button>
+            <button class="filter-btn" data-filter="documentary">Documentaries</button>
+        </div>
+        <div class="projects-grid">
+            <div class="project-card" data-category="music-video">
+                <div class="project-image">
+                    <div style="width:100%;height:100%;background:linear-gradient(135deg, #1a1a1a 0%, #E31E24 100%);display:flex;align-items:center;justify-content:center;">
+                        <span style="font-family:'Unbounded';font-size:40px;color:#fff;">🎵</span>
+                    </div>
+                    <div class="project-overlay">
+                        <span class="project-category">Music Video</span>
+                        <h3 class="project-title">Ethereal Beats</h3>
+                        <a href="#" class="project-link">
+                            View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="project-card" data-category="commercial">
+                <div class="project-image">
+                    <div style="width:100%;height:100%;background:linear-gradient(135deg, #1a1a1a 0%, #666 100%);display:flex;align-items:center;justify-content:center;">
+                        <span style="font-family:'Unbounded';font-size:40px;color:#fff;">🏆</span>
+                    </div>
+                    <div class="project-overlay">
+                        <span class="project-category">Commercial</span>
+                        <h3 class="project-title">Tech Launch</h3>
+                        <a href="#" class="project-link">
+                            View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="project-card" data-category="social">
+                <div class="project-image">
+                    <div style="width:100%;height:100%;background:linear-gradient(135deg, #E31E24 0%, #1a1a1a 100%);display:flex;align-items:center;justify-content:center;">
+                        <span style="font-family:'Unbounded';font-size:40px;color:#fff;">📱</span>
+                    </div>
+                    <div class="project-overlay">
+                        <span class="project-category">Social Media</span>
+                        <h3 class="project-title">Viral Campaign</h3>
+                        <a href="#" class="project-link">
+                            View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="project-card" data-category="documentary">
+                <div class="project-image">
+                    <div style="width:100%;height:100%;background:linear-gradient(135deg, #333 0%, #1a1a1a 100%);display:flex;align-items:center;justify-content:center;">
+                        <span style="font-family:'Unbounded';font-size:40px;color:#fff;">🎥</span>
+                    </div>
+                    <div class="project-overlay">
+                        <span class="project-category">Documentary</span>
+                        <h3 class="project-title">Urban Stories</h3>
+                        <a href="#" class="project-link">
+                            View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="project-card" data-category="music-video">
+                <div class="project-image">
+                    <div style="width:100%;height:100%;background:linear-gradient(135deg, #1a1a1a 0%, #888 100%);display:flex;align-items:center;justify-content:center;">
+                        <span style="font-family:'Unbounded';font-size:40px;color:#fff;">🎤</span>
+                    </div>
+                    <div class="project-overlay">
+                        <span class="project-category">Music Video</span>
+                        <h3 class="project-title">Live Performance</h3>
+                        <a href="#" class="project-link">
+                            View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="project-card" data-category="commercial">
+                <div class="project-image">
+                    <div style="width:100%;height:100%;background:linear-gradient(135deg, #B3141A 0%, #1a1a1a 100%);display:flex;align-items:center;justify-content:center;">
+                        <span style="font-family:'Unbounded';font-size:40px;color:#fff;">👑</span>
+                    </div>
+                    <div class="project-overlay">
+                        <span class="project-category">Commercial</span>
+                        <h3 class="project-title">Brand Story</h3>
+                        <a href="#" class="project-link">
+                            View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="clients" id="clients">
+        <div class="section-header">
+            <div class="section-number">04</div>
+            <h2 class="section-title">Clients</h2>
+        </div>
+        <div class="clients-grid">
+            <div class="client-logo">SONY</div>
+            <div class="client-logo">NIKE</div>
+            <div class="client-logo">NETFLIX</div>
+            <div class="client-logo">SPOTIFY</div>
+            <div class="client-logo">YOUTUBE</div>
+            <div class="client-logo">TWITCH</div>
+            <div class="client-logo">DISNEY</div>
+            <div class="client-logo">APPLE</div>
+            <div class="client-logo">SAMSUNG</div>
+            <div class="client-logo">+50 MORE</div>
+        </div>
+    </section>
+
+    <section class="testimonials">
+        <div class="section-header">
+            <div class="section-number">05</div>
+            <h2 class="section-title">Reviews</h2>
+        </div>
+        <div class="testimonials-slider">
+            <div class="testimonial-track">
+                <div class="testimonial-card">
+                    <p class="testimonial-text">"amazing job , everything was Pefect, just Perfect !!!"</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">M</div>
+                        <div class="author-info">
+                            <h4>millieonfiverr</h4>
+                            <p>Client</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slider-nav">
+                <button class="slider-btn prev-btn">
+                    <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                </button>
+                <button class="slider-btn next-btn">
+                    <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact" id="contact">
+        <div class="section-header">
+            <div class="section-number">06</div>
+            <h2 class="section-title">Contact</h2>
+        </div>
+        <div class="contact-content">
+            <div class="contact-info">
+                <h3>Let's Create<br>Together</h3>
+                <p>Ready to bring your vision to life? Get in touch and let's create something amazing.</p>
+                <div class="contact-details">
+                    <a href="mailto:ashfakurrahmanomi67@gmail.com" class="contact-item">
+                        <div class="contact-item-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                        </div>
+                        ashfakurrahmanomi67@gmail.com
+                    </a>
+                    <a href="https://www.instagram.com/hdrxfr/" class="contact-item">
+                        <div class="contact-item-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                        </div>
+                        @hdrxfr
+                    </a>
+                </div>
+            </div>
+            <form class="contact-form">
+                <div class="form-group">
+                    <input type="text" id="name" placeholder=" " required>
+                    <label for="name">Your Name *</label>
+                </div>
+                <div class="form-group">
+                    <input type="email" id="email" placeholder=" " required>
+                    <label for="email">Your Email *</label>
+                </div>
+                <div class="form-group">
+                    <textarea id="message" placeholder=" " required></textarea>
+                    <label for="message">Tell me about your project *</label>
+                </div>
+                <button type="submit" class="submit-btn">Send Message →</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-logo">Dr_<span>Peanut</span></div>
+        <p class="footer-text">© 2026 Dr_Peanut. All rights reserved.</p>
+        <div class="footer-socials">
+            <a href="https://www.instagram.com/hdrxfr/" class="footer-social" target="_blank">IG</a>
+            <a href="mailto:ashfakurrahmanomi67@gmail.com" class="footer-social" target="_blank">EM</a>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        const cursor = document.querySelector('.cursor');
+        const cursorDot = document.querySelector('.cursor-dot');
+
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, {
+                x: e.clientX - 10,
+                y: e.clientY - 10,
+                duration: 0.1
+            });
+            gsap.to(cursorDot, {
+                x: e.clientX - 3,
+                y: e.clientY - 3,
+                duration: 0.05
+            });
+        });
+
+        document.querySelectorAll('a, button, .project-card, .service-card, .skill-card').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                gsap.to(cursor, { scale: 1.5, duration: 0.3 });
+            });
+            el.addEventListener('mouseleave', () => {
+                gsap.to(cursor, { scale: 1, duration: 0.3 });
+            });
+        });
+
+        const heroWords = document.querySelectorAll('.hero-title .word');
+        gsap.to(heroWords, {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            stagger: 0.15,
+            ease: 'power4.out',
+            delay: 0.5
+        });
+
+        gsap.to('.hero-subtitle', {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            ease: 'power3.out',
+            delay: 0.3
+        });
+
+        gsap.to('.hero-desc', {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            ease: 'power3.out',
+            delay: 1.2
+        });
+
+        gsap.to('.hero-cta', {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            ease: 'power3.out',
+            delay: 1.4
+        });
+
+        gsap.to('.scroll-indicator', {
+            opacity: 1,
+            duration: 1,
+            delay: 2
+        });
+
+        gsap.to('.stat-item', {
+            scrollTrigger: {
+                trigger: '.hero',
+                start: 'bottom bottom'
+            },
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            stagger: 0.1,
+            ease: 'power3.out'
+        });
+
+        document.querySelectorAll('.section-number, .section-title').forEach(el => {
+            gsap.from(el, {
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 80%'
+                },
+                opacity: 0,
+                y: 50,
+                duration: 1,
+                ease: 'power3.out'
+            });
+        });
+
+        gsap.from('.about-text p', {
+            scrollTrigger: {
+                trigger: '.about-text',
+                start: 'top 70%'
+            },
+            opacity: 0,
+            y: 30,
+            duration: 0.8,
+            stagger: 0.2,
+            ease: 'power3.out'
+        });
+
+        gsap.from('.skill-card', {
+            scrollTrigger: {
+                trigger: '.skills-grid',
+                start: 'top 70%'
+            },
+            opacity: 0,
+            y: 50,
+            duration: 0.8,
+            stagger: 0.1,
+            ease: 'power3.out'
+        });
+
+        gsap.from('.service-card', {
+            scrollTrigger: {
+                trigger: '.services-grid',
+                start: 'top 70%'
+            },
+            opacity: 0,
+            y: 50,
+            duration: 0.8,
+            stagger: 0.1,
+            ease: 'power3.out'
+        });
+
+        gsap.from('.project-card', {
+            scrollTrigger: {
+                trigger: '.projects-grid',
+                start: 'top 70%'
+            },
+            opacity: 0,
+            y: 50,
+            duration: 0.8,
+            stagger: 0.1,
+            ease: 'power3.out'
+        });
+
+        gsap.from('.client-logo', {
+            scrollTrigger: {
+                trigger: '.clients-grid',
+                start: 'top 70%'
+            },
+            opacity: 0,
+            scale: 0.8,
+            duration: 0.5,
+            stagger: 0.05,
+            ease: 'power3.out'
+        });
+
+        let currentSlide = 0;
+        const track = document.querySelector('.testimonial-track');
+        const slides = document.querySelectorAll('.testimonial-card');
+        const totalSlides = slides.length;
+
+        function updateSlider() {
+            gsap.to(track, {
+                x: -currentSlide * 100 + '%',
+                duration: 0.5,
+                ease: 'power3.out'
+            });
+        }
+
+        document.querySelector('.prev-btn').addEventListener('click', () => {
+            currentSlide = currentSlide > 0 ? currentSlide - 1 : totalSlides - 1;
+            updateSlider();
+        });
+
+        document.querySelector('.next-btn').addEventListener('click', () => {
+            currentSlide = currentSlide < totalSlides - 1 ? currentSlide + 1 : 0;
+            updateSlider();
+        });
+
+        setInterval(() => {
+            currentSlide = currentSlide < totalSlides - 1 ? currentSlide + 1 : 0;
+            updateSlider();
+        }, 5000);
+
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const projectCards = document.querySelectorAll('.project-card');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                const filter = btn.dataset.filter;
+                
+                projectCards.forEach(card => {
+                    if (filter === 'all' || card.dataset.category === filter) {
+                        gsap.to(card, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' });
+                    } else {
+                        gsap.to(card, { opacity: 0, y: 30, duration: 0.5, ease: 'power3.out' });
+                    }
+                });
+            });
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    gsap.to(window, {
+                        scrollTo: {
+                            y: target,
+                            offsetY: 50
+                        },
+                        duration: 1,
+                        ease: 'power3.out'
+                    });
+                }
+            });
+        });
+
+        gsap.to('.marquee', {
+            scrollTrigger: {
+                trigger: 'body',
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: 1
+            },
+            opacity: 0,
+            duration: 1
+        });
+    </script>
+</body>
+</html>
